@@ -1,0 +1,16 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  checar:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agro-ms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python -m py_compile api.py treinar.py coletar_dados.py
+      - run: python -c "import api; print(len(api.DADOS['soja']['cidades']), 'cidades de soja')"
