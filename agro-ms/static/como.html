@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safra MS: como funciona</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--limao:#a8c94e;--oliva:#6b7030;--claro:#d9ebbd;--fundo:#ececeb;--cartao:#f8f9f6;--texto:#3d421c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--claro:#353d20;--fundo:#171910;--cartao:#232618;--texto:#e8efd6}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.6 Poppins,system-ui,sans-serif}
+.larg{max-width:760px;margin:auto;padding:0 16px}
+.hero{background:var(--limao);color:#373c14;text-align:center;padding:40px 16px 64px;border-radius:0 0 40px 40px}
+h1{font-size:clamp(2rem,6vw,3rem);margin:0 0 8px;line-height:1.1}
+.hero p{margin:0 0 16px}
+.pilula{display:inline-block;padding:10px 28px;border-radius:99px;background:var(--oliva);color:#fff;text-decoration:none;font-weight:600}
+main{margin-top:-32px;padding-bottom:32px}
+.passo{display:flex;gap:16px;background:var(--cartao);border-radius:28px;padding:22px;margin-bottom:16px}
+.passo.verde{background:var(--claro)}
+.passo b{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--oliva);color:#fff;font-size:1.2rem}
+h2{font-size:1.1rem;margin:0 0 4px}
+.passo p{margin:0}
+.fontes{background:var(--oliva);color:#fff;border-radius:28px;padding:22px;font-size:.9rem}
+.fontes h2{margin-bottom:8px}.fontes a{color:#fff}
+:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+</style>
+</head>
+<body>
+<header class="hero">
+<h1>Como funciona</h1>
+<p>Da lavoura ao número na tela, em cinco etapas</p>
+<a class="pilula" href="/">Voltar à previsão</a>
+</header>
+<main class="larg">
+<section class="passo"><b>1</b><div><h2>Dados de produtividade</h2>
+<p>O IBGE mede quantas sacas por hectare cada município colheu em cada ano. Usamos os dados desde 2000.</p></div></section>
+<section class="passo verde"><b>2</b><div><h2>Dados de clima</h2>
+<p>A NASA fornece chuva e temperatura por dia, no ponto central do município. Para a soja, olhamos de setembro a dezembro. Para o milho, de janeiro a maio.</p></div></section>
+<section class="passo"><b>3</b><div><h2>O modelo</h2>
+<p>Um Random Forest compara o clima de cada safra com o das anteriores e estima se ela deve ficar acima ou abaixo da média das últimas 5 safras da cidade.</p></div></section>
+<section class="passo verde"><b>4</b><div><h2>Como foi testado</h2>
+<p>Cada safra de teste foi prevista usando só as safras anteriores, como aconteceria na vida real. O erro do modelo aparece na tela, ao lado do erro de usar só a média.</p></div></section>
+<section class="passo"><b>5</b><div><h2>Onde ele pode errar</h2>
+<p>Não considera solo, variedade plantada, pragas nem data de plantio. O dado de milho do IBGE soma a primeira e a segunda safra. A faixa provável é a mesma largura para todas as cidades.</p></div></section>
+<section class="fontes"><h2>Fontes</h2>
+<a href="https://sidra.ibge.gov.br/tabela/5457">IBGE, Produção Agrícola Municipal, tabela 5457</a><br>
+<a href="https://servicodados.ibge.gov.br/api/docs">IBGE, API de dados</a><br>
+<a href="https://power.larc.nasa.gov/docs/referencing/">NASA Langley Research Center, projeto POWER</a>, financiado pelo NASA Earth Science Division</section>
+</main>
+</body>
+</html>

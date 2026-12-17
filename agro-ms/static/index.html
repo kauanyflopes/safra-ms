@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Safra MS: previsão por cidade</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--limao:#a8c94e;--oliva:#6b7030;--claro:#d9ebbd;--fundo:#ececeb;--cartao:#f8f9f6;--texto:#3d421c}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--claro:#353d20;--fundo:#171910;--cartao:#232618;--texto:#e8efd6}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fundo);color:var(--texto);font:16px/1.5 Poppins,system-ui,sans-serif}
+.larg{max-width:1040px;margin:auto;padding:0 16px}
+.hero{background:var(--limao);color:#373c14;text-align:center;padding:48px 16px 56px;border-radius:0 0 40px 40px}
+.hero svg{width:96px;height:96px}
+h1{font-size:clamp(2.2rem,7vw,3.4rem);margin:0;line-height:1.1}
+.pilula{display:block;width:min(100%,320px);margin:12px auto 0;padding:12px;border-radius:99px;background:var(--oliva);color:#fff;text-decoration:none;font-weight:600}
+.abas{display:flex;justify-content:center;gap:8px;margin:-24px 0 40px}
+.abas button{font:600 1rem Poppins,sans-serif;padding:10px 32px;border-radius:99px;border:3px solid var(--oliva);background:var(--cartao);color:var(--texto);cursor:pointer}
+.abas button[aria-pressed=true]{background:var(--oliva);color:#fff}
+.busca{margin:-28px auto 24px;max-width:520px}
+select{width:100%;font:inherit;padding:14px 22px;border-radius:99px;border:3px solid var(--oliva);background:var(--cartao);color:var(--texto)}
+:focus-visible{outline:3px solid var(--texto);outline-offset:2px}
+.grade{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-items:start}
+.cartao{background:var(--cartao);border-radius:28px;padding:24px;margin-bottom:20px}
+.verde{background:var(--claro)}
+.destaque{background:var(--oliva);color:#fff;text-align:center}
+.num{font-size:5rem;font-weight:700;line-height:1.1}
+h2{font-size:1.1rem;margin:0 0 16px}
+.circulos{display:flex;justify-content:space-around;gap:8px;text-align:center;font-size:.8rem}
+.circulos b{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 6px;border-radius:50%;background:var(--oliva);color:#fff;font-size:1.2rem}
+.linha{display:flex;gap:12px;margin-bottom:12px;align-items:stretch}
+.ano{display:grid;place-items:center;width:64px;border-radius:14px;background:var(--oliva);color:#fff;font-weight:600}
+.info{flex:1;background:var(--claro);border-radius:14px;padding:10px 14px}
+.barra{height:8px;border-radius:8px;background:var(--limao);margin-top:6px}
+footer{text-align:center;font-size:.85rem;padding:8px 0 32px}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<header class="hero">
+<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M32 58V26M32 40C18 40 10 32 10 20c14 0 22 8 22 20ZM32 30C32 16 40 8 54 8c0 14-8 22-22 22ZM14 58h36"/></svg>
+<h1>Safra MS</h1>
+<p>Previsão de safra na sua cidade</p>
+<a class="pilula" href="#previsao">Ver previsão</a>
+<a class="pilula" href="como.html">Como funciona</a>
+</header>
+<main class="larg" id="previsao">
+<div class="abas"><button data-c="soja" aria-pressed="true">Soja</button><button data-c="milho" aria-pressed="false">Milho</button></div>
+<div class="busca"><select id="cidade" aria-label="Município"></select></div>
+<div id="res" aria-live="polite"><div class="cartao">Carregando…</div></div>
+<section class="cartao verde"><h2>Maiores previsões</h2><div id="rank"></div><p>Diferenças pequenas entre cidades podem estar dentro do erro do modelo.</p></section>
+<footer>Fontes: <a href="https://sidra.ibge.gov.br/tabela/5457">IBGE, PAM, tabela 5457</a>,
+<a href="https://servicodados.ibge.gov.br/api/docs">IBGE, API de dados</a> e
+<a href="https://power.larc.nasa.gov/docs/referencing/">NASA Langley Research Center, projeto POWER</a> (financiado pelo NASA Earth Science Division).</footer>
+</main>
+<script>
+const sel = document.getElementById('cidade'), res = document.getElementById('res');
+let cultura = 'soja';
+const n = v => v.toLocaleString('pt-BR', {maximumFractionDigits: 1});
+async function json(u){const r = await fetch(u); if(!r.ok) throw Error(); return r.json();}
+async function mostrar(){
+  try{
+    const d = await json(`/api/previsao/${sel.value}?cultura=${cultura}`), m = d.metricas;
+    const h = d.historico.slice(-6).reverse(), topo = Math.max(...h.map(x => x[1])) || 1;
+    res.innerHTML = `<div class="grade"><div>
+      <section class="cartao destaque"><div>Safra ${d.safra}</div><div class="num">${n(d.previsao)}</div><div>sacas por hectare</div></section>
+      <section class="cartao verde"><h2>Comparação</h2><div class="circulos">
+        <div><b>${n(d.minimo)}</b>mínimo provável</div><div><b>${n(d.media_5a)}</b>média 5 safras</div><div><b>${n(d.maximo)}</b>máximo provável</div></div></section>
+      <section class="cartao"><h2>Quanto dá para confiar</h2>
+        <p>Em ${m.safras_testadas} safras de teste, o modelo errou em média ${n(m.mae_modelo)} sacas; usar só a média da cidade errou ${n(m.mae_baseline)}.
+        ${m.mae_modelo < m.mae_baseline ? '' : 'O modelo não superou a média, então use a previsão com muita cautela.'}</p>
+        <p>É uma estimativa e não substitui a avaliação de um agrônomo.</p></section></div>
+      <section class="cartao"><h2>Últimas safras</h2>${h.map(([a, v]) => `<div class="linha"><div class="ano">${a}</div>
+        <div class="info">${n(v)} sacas/ha<div class="barra" style="width:${v / topo * 100}%"></div></div></div>`).join('')}</section></div>`;
+  }catch{ res.innerHTML = '<div class="cartao">Não foi possível carregar. Confira se a API está rodando e tente de novo.</div>'; }
+}
+async function carregar(){
+  try{
+    const antes = sel.selectedOptions[0]?.text || 'Dourados';
+    const lista = await json('/api/municipios?cultura=' + cultura);
+    sel.replaceChildren(...lista.map(c => new Option(c.nome, c.codigo)));
+    const op = [...sel.options].find(o => o.text === antes); if(op) sel.value = op.value;
+    mostrar();
+    const top = await json('/api/ranking?cultura=' + cultura);
+    document.getElementById('rank').innerHTML = top.map((c, i) => `<div class="linha"><div class="ano">${i + 1}º</div><div class="info">${c.nome}: ${n(c.previsao)} sacas/ha</div></div>`).join('');
+  }catch{ res.innerHTML = '<div class="cartao">Não foi possível carregar. Rode treinar.py e inicie a API.</div>'; }
+}
+sel.onchange = mostrar;
+document.querySelectorAll('.abas button').forEach(b => b.onclick = () => {
+  cultura = b.dataset.c;
+  document.querySelectorAll('.abas button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  carregar();
+});
+carregar();
+</script>
+</body>
+</html>
